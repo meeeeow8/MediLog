@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>MediLog - 현장실습 통합 전산관리 시스템</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --secondary: #3b82f6;
+            --success: #10b981;
+            --danger: #ef4444;
+            --neutral-bg: #f8fafc;
+            --border: #cbd5e1;
+            --text-dark: #0f172a;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        
+        html, body { 
+            width: 100%; 
+            height: 100%; 
+            overflow-x: hidden;
+        }
+        
+        body { 
+            background-color: #f1f5f9; 
+            color: var(--text-dark); 
+            padding: 10px;
+            display: flex; 
+            justify-content: center;
+            min-height: 100vh;
+        }
+        
+        .container { 
+            width: 100%; 
+            max-width: 1200px; 
+            background: #ffffff; 
+            padding: 15px;
+            border-radius: 12px; 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        
+        .hidden { display: none !important; }
+        
+        .btn { 
+            display: inline-flex; 
+            align-items: center; 
+            justify-content: center; 
+            background: var(--primary); 
+            color: white; 
+            padding: 8px 12px;
+            border: none; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            font-weight: 600; 
+            font-size: 13px;
+            gap: 4px; 
+            transition: background 0.2s;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        
+        .btn:hover { background: var(--secondary); }
+        .btn-danger { background: var(--danger); }
+        .btn-danger:hover { background: #b91c1c; }
+        .btn-success { background: var(--success); }
+        .btn-success:hover { background: #059669; }
+        
+        .form-group { margin-bottom: 12px; }
+        .form-group label { 
+            display: block; 
+            margin-bottom: 4px; 
+            font-weight: 600; 
+            font-size: 12px;
+        }
+        .form-control { 
+            width: 100%; 
+            padding: 8px;
+            border: 1px solid var(--border); 
+            border-radius: 6px; 
+            font-size: 14px;
+            background: #fff;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        
+        .form-control:focus { 
+            border-color: var(--secondary); 
+            outline: none;
+        }
+
+        /* 로그인 섹션 */
+        #auth-section { 
+            max-width: 400px; 
+            margin: 20px auto; 
+            padding: 20px; 
+            border: 1px solid var(--border); 
+            border-radius: 12px; 
+            background: #fff;
+        }
+        
+        #auth-section h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+
+        /* 헤더 */
+        .header-bar { 
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between; 
+            align-items: center; 
+            background: var(--neutral-bg); 
+            padding: 12px;
+            border-radius: 10px; 
+            margin-bottom: 15px; 
+            border: 1px solid var(--border);
+            gap: 10px;
+        }
+        
+        .header-bar h2 {
+            font-size: 16px;
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .header-info {
+            font-weight: 700;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* 탭 */
+        .nav-tabs { 
+            display: flex; 
+            gap: 2px; 
+            margin-bottom: 15px; 
+            border-bottom: 2px solid #e2e8f0;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .tab-btn { 
+            background: #e2e8f0; 
+            border: none; 
+            padding: 10px 12px;
+            border-radius: 6px 6px 0 0; 
+            cursor: pointer; 
+            font-weight: 600; 
+            color: #475569; 
+            font-size: 12px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        
+        .tab-btn.active { 
+            background: var(--primary); 
+            color: white; 
+        }
+
+        /* 트리 선택 바 */
+        .tree-selector-bar { 
+            background: #eff6ff; 
+            border: 1px solid #bfdbfe; 
+            padding: 12px;
+            border-radius: 8px; 
+            margin-bottom: 15px; 
+            font-size: 12px;
+            font-weight: 600;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .tree-selector-bar select { 
+            padding: 6px 8px;
+            border-radius: 4px; 
+            border: 1px solid var(--border); 
+            margin: 4px 4px 4px 0;
+            font-size: 12px;
+            min-width: 120px;
+        }
+
+        /* 대시보드 그리드 */
+        .summary-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); 
+            gap: 10px; 
+            margin-bottom: 15px;
+        }
+        
+        .summary-card { 
+            background: var(--neutral-bg); 
+            border: 1px solid var(--border); 
+            padding: 12px;
+            border-radius: 8px; 
+            text-align: center;
+        }
+        
+        .summary-card p { 
+            font-size: 11px; 
+            color: #64748b; 
+            font-weight: 600; 
+            margin-bottom: 4px;
+        }
+        
+        .summary-card span { 
+            display: block; 
+            font-size: 16px;
+            font-weight: 800; 
+            color: var(--primary);
+        }
+
+        /* 테이블 */
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin-bottom: 15px; 
+            font-size: 12px;
+            overflow-x: auto;
+        }
+        
+        th, td { 
+            border: 1px solid var(--border); 
+            padding: 8px;
+            text-align: center;
+        }
+        
+        th { 
+            background: #f1f5f9; 
+            font-weight: 700;
+        }
+
+        /* 서명 박스 */
+        .sig-block { 
+            border: 1px solid var(--border); 
+            background: #fff; 
+            border-radius: 6px; 
+            padding: 10px;
+            width: 100%;
+            max-width: 200px;
+            text-align: center;
+            margin: 5px 0;
+        }
+        
+        .signature-container { 
+            border: 1px dashed #94a3b8; 
+            background: #fafafa; 
+            width: 100%; 
+            height: 80px;
+            position: relative; 
+            margin: 6px 0; 
+            border-radius: 4px;
+            touch-action: none;
+        }
+        
+        canvas { 
+            width: 100%; 
+            height: 100%; 
+            display: block; 
+            cursor: crosshair;
+            touch-action: none;
+        }
+        
+        .sig-preview-img { 
+            max-height: 60px; 
+            display: block; 
+            margin: 0 auto;
+        }
+
+        /* PDF 폼 */
+        .official-pdf-form { 
+            background: #fff; 
+            border: 2px solid #334155; 
+            padding: 15px;
+            border-radius: 4px; 
+            color: #000;
+            font-size: 12px;
+            page-break-inside: avoid;
+        }
+        
+        .official-table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin-top: 10px;
+        }
+        
+        .official-table th, .official-table td { 
+            border: 1px solid #000; 
+            padding: 8px;
+            text-align: left; 
+            font-size: 11px;
+            color: #000;
+            word-wrap: break-word;
+        }
+        
+        .official-table th { 
+            background: #f8fafc; 
+            font-weight: 700; 
+            text-align: center;
+            width: auto;
+        }
+
+        /* 만족도 조사 */
+        .survey-table td { text-align: left; }
+        .survey-table td.center { text-align: center; width: 50px; }
+        .survey-table input[type="radio"] { 
+            transform: scale(1); 
+            cursor: pointer;
+            accent-color: var(--primary);
+        }
+
+        /* 차트 */
+        .chart-row { 
+            background: #fff; 
+            padding: 10px;
+            border-radius: 6px; 
+            border: 1px solid var(--border); 
+            margin-bottom: 8px;
+            font-size: 11px;
+        }
+        
+        .chart-bar-bg { 
+            background: #e2e8f0; 
+            width: 100%; 
+            height: 12px;
+            border-radius: 6px; 
+            overflow: hidden; 
+            margin-top: 4px;
+        }
+        
+        .chart-bar-fill { 
+            background: linear-gradient(90deg, var(--secondary), var(--primary)); 
+            height: 100%; 
+            width: 0%; 
+            transition: width 0.4s ease;
+        }
+
+        /* 입력 영역 */
+        #student-attendance-interactive {
+            background: #f8fafc;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            margin-bottom: 15px;
+        }
+        
+        #student-attendance-interactive h4 {
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+        
+        #student-attendance-interactive > div {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+            gap: 6px;
+        }
+
+        /* 일지 날짜 선택 */
+        .journal-date-selector {
+            background: #fef3c7;
+            border: 1px solid #fcd34d;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .journal-date-selector label {
+            margin: 0;
+            font-weight: 700;
+            font-size: 12px;
+        }
+
+        .journal-date-selector select {
+            padding: 6px 8px;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+            font-size: 12px;
+        }
+
+        /* 반응형 레이아웃 */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header-bar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .header-info {
+                width: 100%;
+            }
+            
+            .sig-block {
+                max-width: none;
+            }
+            
+            #auth-section {
+                padding: 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 5px;
+            }
+            
+            .container {
+                padding: 10px;
+                border-radius: 8px;
+            }
+            
+            .header-bar h2 {
+                font-size: 14px;
+            }
+            
+            .btn {
+                padding: 6px 10px;
+                font-size: 12px;
+            }
+            
+            .form-control {
+                font-size: 16px;
+            }
+            
+            #student-attendance-interactive > div {
+                grid-template-columns: 1fr;
+            }
+            
+            .official-table th {
+                font-size: 10px;
+            }
+            
+            .official-table td {
+                font-size: 10px;
+                padding: 6px 4px;
+            }
+
+            .journal-date-selector {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        /* 이미지 반응형 */
+        img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* 텍스트 영역 반응형 */
+        textarea {
+            resize: vertical;
+        }
+
+        /* 플렉스 박스 정렬 */
+        .sig-blocks-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 15px;
+        }
+
+        /* PDF 페이지 나누기 */
+        @media print {
+            .official-pdf-form {
+                page-break-after: always;
+            }
+            
+            .official-table {
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="auth-section">
+        <h2 id="auth-title">MediLog 통합 로그인</h2>
+        
+        <div class="form-group">
+            <label for="role-select">사용자 자격 유형 고르기</label>
+            <select id="role-select" class="form-control" onchange="adaptRegisterFields()">
+                <option value="student">학생 (Student)</option>
+                <option value="agency">실습기관 담당자 (Agency)</option>
+                <option value="professor">지도교수 (Professor)</option>
+            </select>
+        </div>
+
+        <div id="extended-register-fields" class="hidden">
+            <div class="form-group js-field-name"><label for="user-name">성명</label><input type="text" id="user-name" class="form-control" placeholder="본명 입력"></div>
+            <div class="form-group js-field-school"><label for="user-school">학교명</label><select id="user-school" class="form-control"></select></div>
+            <div class="form-group js-field-dept"><label for="user-dept">학과</label><input type="text" id="user-dept" class="form-control" placeholder="예: 보건의료정보관리과" value="보건의료정보관리과"></div>
+            <div class="form-group js-field-school-addr"><label for="user-school-addr">학교 주소</label><input type="text" id="user-school-addr" class="form-control" placeholder="대학교 도로명 주소 기재"></div>
+            <div class="form-group js-field-agency-select"><label for="user-agency-select">배정 실습기관 위탁 선택</label><select id="user-agency-select" class="form-control"></select></div>
+            <div class="form-group js-field-agency-name"><label for="user-agency-name">기관명</label><input type="text" id="user-agency-name" class="form-control" placeholder="병원 및 기관명 입력"></div>
+            <div class="form-group js-field-job"><label for="user-job">직책</label><input type="text" id="user-job" class="form-control" placeholder="예: 의무기록팀장 / 대리"></div>
+        </div>
+
+        <div class="form-group">
+            <label id="lbl-id-mode" for="user-id">아이디(학번)</label>
+            <input type="text" id="user-id" class="form-control" placeholder="아이디 혹은 학번 입력">
+        </div>
+        <div class="form-group">
+            <label for="user-pw">비밀번호</label>
+            <input type="password" id="user-pw" class="form-control" placeholder="암호 보안 입력">
+        </div>
+
+        <button id="auth-btn" class="btn" style="width:100%; margin-top:10px;" onclick="executeAuth()">로그인</button>
+        <div id="auth-toggle-text" style="text-align:center; color:var(--secondary); margin-top:15px; cursor:pointer; font-size:12px;" onclick="toggleAuthMode()">시스템 자격 신규 가입 전산 등록</div>
+    </div>
+
+    <div id="main-section" class="hidden">
+        <div class="header-bar">
+            <h2>보건의료 현장실습 전산망 <span id="user-display-role" style="color:var(--secondary);"></span></h2>
+            <div class="header-info">
+                <span id="user-display-name"></span>님
+                <button class="btn btn-danger" onclick="logout()">로그아웃</button>
+            </div>
+        </div>
+
+        <div id="agency-tree-bar" class="tree-selector-bar hidden">
+            🏢 기관 학생 조회: 
+            <div style="display: flex; flex-wrap: wrap; gap: 4px;">
+                <select id="tree-agency-school" onchange="filterAgencyTree()"></select>
+                <select id="tree-agency-dept" onchange="filterAgencyTree()"></select>
+                <select id="tree-agency-student" onchange="selectStudentByAdmin()"></select>
+            </div>
+        </div>
+
+        <div id="professor-tree-bar" class="tree-selector-bar hidden">
+            🎓 지도 학생 배치 탐색: 
+            <div style="display: flex; flex-wrap: wrap; gap: 4px;">
+                <select id="tree-prof-agency" onchange="filterProfTree()"></select>
+                <select id="tree-prof-student" onchange="selectStudentByAdmin()"></select>
+            </div>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="tab-btn active" onclick="switchTab('attendance')">출근부</button>
+            <button class="tab-btn" onclick="switchTab('journal')">실습일지</button>
+            <button class="tab-btn" onclick="switchTab('survey')">만족도</button>
+        </div>
+
+        <div id="tab-attendance" class="tab-content">
+            <h3 style="font-size: 14px; margin-bottom: 10px;">📆 임상 현장실습 출근 관리</h3>
+            
+            <div class="summary-grid">
+                <div class="summary-card"><p>총 누적 실습시간</p><span id="summary-total-hours">0시간</span></div>
+                <div class="summary-card"><p>지각 통계</p><span id="summary-tardy" style="color:orange;">0회</span></div>
+                <div class="summary-card"><p>결석 통계</p><span id="summary-absent" style="color:var(--danger);">0회</span></div>
+            </div>
+
+            <div id="student-attendance-interactive" class="hidden">
+                <h4>✍️ 당일 출근부 레코드 입력</h4>
+                <div>
+                    <input type="date" id="att-date" class="form-control">
+                    <input type="time" id="att-start" class="form-control" value="09:00">
+                    <input type="time" id="att-end" class="form-control" value="18:00">
+                    <input type="number" id="att-hours" class="form-control" placeholder="시간" value="8">
+                    <button class="btn" style="width: 100%;" onclick="commitAttendanceRow()">추가</button>
+                </div>
+            </div>
+
+            <div id="shortage-alert-area" class="form-group hidden" style="background: #fff5f5; border:1px solid #fecaca; padding:12px; border-radius:8px; margin-bottom:15px;">
+                <label style="color:var(--danger); font-weight:700; font-size: 12px;">⚠️ 보건의료현장실습 실습 기준시간(160시간) 미달성 사유</label>
+                <textarea id="shortage-reason-box" class="form-control" rows="2" placeholder="정해진 현장 임상 실습 기준 총 수치를 채우지 못한 법적 정당 사유를 학생 권한으로 명시하세요." oninput="syncShortageReason()" style="display:none; margin-top: 6px;"></textarea>
+                <div id="shortage-reason-display" style="padding:10px; background:#fff; border:1px solid #fecaca; border-radius:4px; font-size:12px; color:#991b1b; margin-top: 6px;"></div>
+            </div>
+
+            <div style="overflow-x: auto; -webkit-overflow-scrolling: touch;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>날짜</th>
+                            <th>요일</th>
+                            <th>시간</th>
+                            <th>시간수</th>
+                            <th>상태</th>
+                        </tr>
+                    </thead>
+                    <tbody id="attendance-tbody"></tbody>
+                </table>
+            </div>
+
+            <div class="sig-blocks-container">
+                <div id="sig-block-agency-att"></div>
+                <div id="sig-block-prof-att"></div>
+            </div>
+        </div>
+
+        <div id="tab-journal" class="tab-content hidden">
+            <h3 style="font-size: 14px; margin-bottom: 10px;">📝 현장실습일지</h3>
+            
+            <!-- ✨ 날짜 & 요일 선택 추가 -->
+            <div class="journal-date-selector">
+                <label>📅 실습 날짜 선택:</label>
+                <input type="date" id="journal-date" class="form-control" style="max-width: 150px; padding: 6px 8px; font-size: 12px;">
+                <label id="journal-weekday-label" style="font-weight: 700; font-size: 13px; color: var(--primary);">요일: -</label>
+                <button class="btn" style="margin-left: auto;" onclick="loadJournalByDate()">이 날짜 일지 로드</button>
+            </div>
+
+            <div id="journal-capture-root" class="official-pdf-form">
+                <h2 style="text-align:center; font-size:16px; letter-spacing:2px; margin-bottom:10px;">현 장 실 습 일 지</h2>
+                <div style="overflow-x: auto; -webkit-overflow-scrolling: touch;">
+                    <table class="official-table">
+                        <tr>
+                            <th>실습생 성명</th>
+                            <td id="pdf-meta-name" style="width:30%;">불러오는 중</td>
+                            <th>소속 학과</th>
+                            <td id="pdf-meta-dept" style="width:30%;">데이터 연동 중</td>
+                        </tr>
+                        <tr>
+                            <th>소속 대학교</th>
+                            <td id="pdf-meta-school">불러오는 중</td>
+                            <th>위탁 실습기관</th>
+                            <td id="pdf-meta-agency">데이터 연동 중</td>
+                        </tr>
+                        <tr>
+                            <th>실습 기준 날짜</th>
+                            <td id="pdf-meta-date">자동 동기화 처리</td>
+                            <th>금일 인정 시간</th>
+                            <td id="pdf-meta-hours">0시간 세팅</td>
+                        </tr>
+                        <tr>
+                            <th>주요 실습 업무명</th>
+                            <td colspan="3"><input type="text" id="j-title" class="form-control" style="border:none; font-size: 12px;" placeholder="금일 배정 업무 타이틀 입력" oninput="syncJournalForm()"></td>
+                        </tr>
+                        <tr>
+                            <th>실습 개요 및 목적</th>
+                            <td colspan="3"><textarea id="j-purpose" class="form-control" rows="2" style="border:none; resize:none; font-size: 12px;" placeholder="실습 개요와 목적 상세 기술" oninput="syncJournalForm()"></textarea></td>
+                        </tr>
+                        <tr>
+                            <th>업무 절차 및 실습내용</th>
+                            <td colspan="3">
+                                <textarea id="j-content" class="form-control" rows="4" style="border:none; resize:none; font-size: 12px;" placeholder="임상 실무 인프라 분석 및 전산 업무 진행 처리 순서 절차 기재" oninput="syncJournalForm()"></textarea>
+                                
+                                <div id="student-photo-wrapper" style="margin-top:8px; background:#f1f5f9; padding:8px; border-radius:4px; border:1px dashed var(--border);">
+                                    <span style="font-size:11px; font-weight:700; color:#475569;">📸 증빙용 현장 임상 활동 사진 파일 등록</span>
+                                    <input type="file" id="j-file-input" accept="image/*" style="margin-top:4px; font-size: 12px;" onchange="commitJournalPhoto(event)">
+                                    <div style="margin-top:6px; text-align:center;">
+                                        <img id="j-preview-img" src="" style="max-width:100%; max-height:200px; display:none; border:1px solid #000; padding:2px; background:#fff;">
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>배운 점 리포트</th>
+                            <td colspan="3"><textarea id="j-learned" class="form-control" rows="2" style="border:none; resize:none; font-size: 12px;" placeholder="현장 실무를 통해 새롭게 알게 된 보건의료 전공 지식 기재" oninput="syncJournalForm()"></textarea></td>
+                        </tr>
+                        <tr>
+                            <th>느낀 점 리포트</th>
+                            <td colspan="3"><textarea id="j-felt" class="form-control" rows="2" style="border:none; resize:none; font-size: 12px;" placeholder="임상 현장 환경에서 느낀 주관적 평가 소감 기술" oninput="syncJournalForm()"></textarea></td>
+                        </tr>
+                        <tr>
+                            <th>🏢 실습기관 담당자 조언</th>
+                            <td colspan="3" style="background:#f0fdf4;">
+                                <textarea id="j-agency-comment" class="form-control" rows="2" style="border:none; background:transparent; font-style:italic; font-size: 12px;" placeholder="실습기관 내부 지도 담당자 전용 피드백 조언란 (학생 수정 불가)" oninput="syncJournalForm()"></textarea>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="sig-blocks-container" style="margin-top: 15px;">
+                    <div id="sig-block-agency-jnl"></div>
+                </div>
+            </div>
+
+            <div style="margin-top:15px; display:flex; gap:8px; flex-wrap: wrap;">
+                <button class="btn" style="background:#0284c7; flex: 1; min-width: 120px;" onclick="triggerPdfExport()">📄 PDF 다운</button>
+                <button id="student-journal-submit-btn" class="btn btn-success hidden" style="flex: 1; min-width: 120px;" onclick="submitJournal()">✅ 제출</button>
+            </div>
+        </div>
+
+        <div id="tab-survey" class="tab-content hidden">
+            <h3 style="font-size: 14px; margin-bottom: 10px;">📊 만족도조사서</h3>
+            <p style="font-size:11px; color:#475569; margin-bottom:10px;">* 모든 문항은 필수 평가 요소입니다.</p>
+            
+            <div style="overflow-x: auto; -webkit-overflow-scrolling: touch;">
+                <table class="survey-table">
+                    <thead>
+                        <tr>
+                            <th style="min-width: 150px;">평가 문항</th>
+                            <th class="center">1</th>
+                            <th class="center">2</th>
+                            <th class="center">3</th>
+                            <th class="center">4</th>
+                            <th class="center">5</th>
+                        </tr>
+                    </thead>
+                    <tbody id="survey-tbody-questions"></tbody>
+                </table>
+            </div>
+
+            <div id="professor-statistics-zone" class="hidden" style="background:var(--neutral-bg); border:1px solid var(--border); padding:12px; border-radius:10px; margin-bottom:15px;">
+                <h4 style="font-size: 12px; margin-bottom: 10px;">📊 [교수 전용] 만족도 데이터 시각화</h4>
+                <div id="professor-chart-render-root" style="display:flex; flex-direction:column; gap:8px;"></div>
+            </div>
+
+            <div class="form-group" id="ui-opinion-agency-block" style="background:#fafafa; padding:12px; border-radius:8px; border:1px solid var(--border);">
+                <label style="font-weight:700; font-size: 12px;">🏢 기관에 하고 싶은 말</label>
+                <textarea id="survey-to-agency" class="form-control" rows="2" placeholder="의견을 작성해주세요." oninput="syncSurveyForm()" style="margin-top: 6px; font-size: 12px;"></textarea>
+            </div>
+            <div class="form-group" id="ui-opinion-prof-block" style="background:#fafafa; padding:12px; border-radius:8px; border:1px solid var(--border);">
+                <label style="font-weight:700; font-size: 12px;">🎓 교수님께 하고 싶은 말</label>
+                <textarea id="survey-to-prof" class="form-control" rows="2" placeholder="의견을 작성해주세요." oninput="syncSurveyForm()" style="margin-top: 6px; font-size: 12px;"></textarea>
+            </div>
+
+            <div style="text-align:right; margin-top:15px;" id="student-survey-action-zone">
+                <button class="btn btn-success" onclick="submitSurvey()" style="width: 100%;">만족도 평가지 최종 제출</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 시스템 마스터 하드코딩 마운트 메타 데이터 인프라 리스트
+    const preRegisteredSchools = ["한국대학교", "대한대학교", "의료과학대학교"];
+    const preRegisteredAgencies = ["서울대학병원", "아산종합병원", "연세의료원", "강원종합메디컬센터"];
+    const officialSurveyQuestions = [
+        "1. 현장실습 실시 전 학과에서 실습에 대한 사전교육을 충분히 받았다.",
+        "2. 현상실습 기관은 본인이 희망하는 분야와 잘 일치하였다.",
+        "3. 현장실습 내용은 보건의료정보관리사의 실제 업무를 이해하는 데 도움이 되었다.",
+        "4. 학과에서 배운 전공 수업 내용이 현장실습에 도움이 되었다.",
+        "5. 현장실습 기간은 적절하다고 생각한다.",
+        "6. 현장실습 기간 중 지도교수의 지도 및 관리가 적절히 이루어졌다.",
+        "7. 실습기관 담당자의 지도와 피드백을 체계적으로 이루어졌다.",
+        "8. 현장실습을 통해 의료기관 및 병원 현장에 대한 이해도가 향상되었다.",
+        "9. 현장실습은 향후 진로 및 취업에 도움이 될 것이라고 생각한다.",
+        "10. 후배들에게 본 현장실습 참여를 권장하고 싶다."
+    ];
+
+    const weekDays = ['일', '월', '화', '수', '목', '금', '토'];
+
+    let isSignUpMode = false;
+    let currentUser = null; 
+    let selectedStudentId = null;
+    let currentJournalDate = null;
+    const activeCanvasContexts = {};
+
+    // DB 스키마 인스턴싱 초기 팩토리 구성 설정
+    if(!localStorage.getItem('medilog_db_users')) localStorage.setItem('medilog_db_users', JSON.stringify({}));
+    if(!localStorage.getItem('medilog_db_data')) localStorage.setItem('medilog_db_data', JSON.stringify({}));
+
+    function getStorageUsers() { return JSON.parse(localStorage.getItem('medilog_db_users')); }
+    function setStorageUsers(u) { localStorage.setItem('medilog_db_users', JSON.stringify(u)); }
+    function getStorageDb() { return JSON.parse(localStorage.getItem('medilog_db_data')); }
+    function setStorageDb(d) { localStorage.setItem('medilog_db_data', JSON.stringify(d)); }
+
+    // 초기 마운팅 UI 랜더러
+    (function initDomComponents() {
+        const schSel = document.getElementById('user-school');
+        preRegisteredSchools.forEach(s => schSel.innerHTML += `<option value="${s}">${s}</option>`);
+        const agSel = document.getElementById('user-agency-select');
+        preRegisteredAgencies.forEach(a => agSel.innerHTML += `<option value="${a}">${a}</option>`);
+
+        const surveyTbody = document.getElementById('survey-tbody-questions');
+        officialSurveyQuestions.forEach((q, idx) => {
+            let row = `<tr><td style="text-align: left; font-size: 11px;">${q}</td>`;
+            for(let score=1; score<=5; score++){
+                row += `<td class="center"><input type="radio" name="sq_${idx}" value="${score}" onchange="syncSurveyForm()"></td>`;
+            }
+            row += `</tr>`;
+            surveyTbody.innerHTML += row;
+        });
+
+        // 오늘 날짜를 기본값으로 설정
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('journal-date').value = today;
+        updateWeekdayLabel();
+    })();
+
+    function getWeekday(dateStr) {
+        const date = new Date(dateStr + 'T00:00:00');
+        return weekDays[date.getDay()];
+    }
+
+    function updateWeekdayLabel() {
+        const dateInput = document.getElementById('journal-date').value;
+        if(dateInput) {
+            const weekday = getWeekday(dateInput);
+            document.getElementById('journal-weekday-label').innerText = `요일: ${weekday}요일`;
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const dateInput = document.getElementById('journal-date');
+        if(dateInput) {
+            dateInput.addEventListener('change', updateWeekdayLabel);
+        }
+    });
+
+    function loadJournalByDate() {
+        const selectedDate = document.getElementById('journal-date').value;
+        if(!selectedDate) {
+            alert("날짜를 선택해주세요.");
+            return;
+        }
+        
+        currentJournalDate = selectedDate;
+        updateWeekdayLabel();
+        loadJournalData(selectedDate);
+    }
+
+    function toggleAuthMode() {
+        isSignUpMode = !isSignUpMode;
+        document.getElementById('auth-title').innerText = isSignUpMode ? "MediLog 통합 회원가입 등록" : "MediLog 통합 로그인";
+        document.getElementById('extended-register-fields').classList.toggle('hidden', !isSignUpMode);
+        document.getElementById('auth-btn').innerText = isSignUpMode ? "회원가입" : "로그인";
+        document.getElementById('auth-toggle-text').innerText = isSignUpMode ? "기존 계정으로 로그인" : "신규 가입";
+        adaptRegisterFields();
+    }
+
+    function adaptRegisterFields() {
+        const role = document.getElementById('role-select').value;
+        document.getElementById('lbl-id-mode').innerText = (role === 'student') ? "학번(ID)" : "아이디(ID)";
+        if(!isSignUpMode) return;
+
+        document.querySelectorAll('#extended-register-fields .form-group').forEach(el => el.classList.add('hidden'));
+        document.querySelector('.js-field-name').classList.remove('hidden');
+
+        if(role === 'student') {
+            document.querySelector('.js-field-school').classList.remove('hidden');
+            document.querySelector('.js-field-dept').classList.remove('hidden');
+            document.querySelector('.js-field-school-addr').classList.remove('hidden');
+            document.querySelector('.js-field-agency-select').classList.remove('hidden');
+        } else if(role === 'agency') {
+            document.querySelector('.js-field-agency-name').classList.remove('hidden');
+            document.querySelector('.js-field-job').classList.remove('hidden');
+        } else if(role === 'professor') {
+            document.querySelector('.js-field-school').classList.remove('hidden');
+            document.querySelector('.js-field-dept').classList.remove('hidden');
+            document.querySelector('.js-field-school-addr').classList.remove('hidden');
+        }
+    }
+
+    function executeAuth() {
+        const role = document.getElementById('role-select').value;
+        const id = document.getElementById('user-id').value.trim();
+        const pw = document.getElementById('user-pw').value.trim();
+
+        if(!id || !pw) { alert("계정 정보를 입력해주세요."); return; }
+        let users = getStorageUsers();
+
+        if(isSignUpMode) {
+            if(users[id]) { alert("이미 가입된 아이디입니다."); return; }
+            const name = document.getElementById('user-name').value.trim();
+            if(!name) { alert("성명 기재는 필수입니다."); return; }
+
+            let meta = { role, id, pw, name };
+            if(role === 'student') {
+                meta.school = document.getElementById('user-school').value;
+                meta.dept = document.getElementById('user-dept').value.trim();
+                meta.schoolAddr = document.getElementById('user-school-addr').value.trim();
+                meta.agency = document.getElementById('user-agency-select').value;
+            } else if(role === 'agency') {
+                meta.agency = document.getElementById('user-agency-name').value.trim();
+                meta.job = document.getElementById('user-job').value.trim();
+            } else if(role === 'professor') {
+                meta.school = document.getElementById('user-school').value;
+                meta.dept = document.getElementById('user-dept').value.trim();
+                meta.schoolAddr = document.getElementById('user-school-addr').value.trim();
+            }
+
+            users[id] = meta;
+            setStorageUsers(users);
+            alert("계정 등록 완료. 로그인해주세요.");
+            toggleAuthMode();
+        } else {
+            if(users[id] && users[id].pw === pw && users[id].role === role) {
+                currentUser = users[id];
+                alert(`로그인 성공: ${currentUser.name}님`);
+                igniteMainDashboard();
+            } else {
+                alert("인증 실패");
+            }
+        }
+    }
+
+    function logout() {
+        currentUser = null; selectedStudentId = null;
+        document.getElementById('main-section').classList.add('hidden');
+        document.getElementById('auth-section').classList.remove('hidden');
+        document.getElementById('user-id').value = ""; document.getElementById('user-pw').value = "";
+    }
+
+    function igniteMainDashboard() {
+        document.getElementById('auth-section').classList.add('hidden');
+        document.getElementById('main-section').classList.remove('hidden');
+        
+        document.getElementById('user-display-name').innerText = currentUser.name;
+        document.getElementById('user-display-role').innerText = 
+            (currentUser.role === 'student') ? '학생' : (currentUser.role === 'agency') ? '기관' : '교수';
+
+        document.getElementById('agency-tree-bar').classList.add('hidden');
+        document.getElementById('professor-tree-bar').classList.add('hidden');
+        document.getElementById('student-attendance-interactive').classList.add('hidden');
+        document.getElementById('shortage-alert-area').classList.add('hidden');
+        document.getElementById('professor-statistics-zone').classList.add('hidden');
+        document.getElementById('student-journal-submit-btn').classList.add('hidden');
+        
+        document.getElementById('ui-opinion-agency-block').classList.remove('hidden');
+        document.getElementById('ui-opinion-prof-block').classList.remove('hidden');
+        document.getElementById('student-survey-action-zone').classList.add('hidden');
+
+        setFormLockState(false);
+
+        if(currentUser.role === 'student') {
+            selectedStudentId = currentUser.id;
+            document.getElementById('student-attendance-interactive').classList.remove('hidden');
+            document.getElementById('student-survey-action-zone').classList.remove('hidden');
+            document.getElementById('student-journal-submit-btn').classList.remove('hidden');
+            loadTargetStudentData();
+        } else if(currentUser.role === 'agency') {
+            document.getElementById('agency-tree-bar').classList.remove('hidden');
+            document.getElementById('ui-opinion-prof-block').classList.add('hidden');
+            setFormLockState(true);
+            buildAgencyTreeSelector();
+        } else if(currentUser.role === 'professor') {
+            document.getElementById('professor-tree-bar').classList.remove('hidden');
+            document.getElementById('professor-statistics-zone').classList.remove('hidden');
+            document.getElementById('ui-opinion-agency-block').classList.add('hidden');
+            setFormLockState(true);
+            buildProfessorTreeSelector();
+        }
+        switchTab('attendance');
+    }
+
+    function setFormLockState(isLock) {
+        document.getElementById('j-title').disabled = isLock;
+        document.getElementById('j-purpose').disabled = isLock;
+        document.getElementById('j-content').disabled = isLock;
+        document.getElementById('j-learned').disabled = isLock;
+        document.getElementById('j-felt').disabled = isLock;
+        document.getElementById('student-photo-wrapper').classList.toggle('hidden', isLock);
+        
+        document.getElementById('j-agency-comment').disabled = !isLock || (currentUser.role !== 'agency');
+
+        for(let i=0; i<10; i++){
+            document.getElementsByName(`sq_${i}`).forEach(r => r.disabled = isLock);
+        }
+        document.getElementById('survey-to-agency').disabled = isLock;
+        document.getElementById('survey-to-prof').disabled = isLock;
+    }
+
+    function buildAgencyTreeSelector() {
+        const users = getStorageUsers();
+        const schSel = document.getElementById('tree-agency-school');
+        const deptSel = document.getElementById('tree-agency-dept');
+        
+        let schools = new Set(), depts = new Set();
+        for(let k in users){
+            if(users[k].role === 'student' && users[k].agency === currentUser.agency) {
+                schools.add(users[k].school);
+                depts.add(users[k].dept);
+            }
+        }
+        
+        schSel.innerHTML = "<option value=''>-- 학교 선택 --</option>"; 
+        deptSel.innerHTML = "<option value=''>-- 학과 선택 --</option>";
+        schools.forEach(s => schSel.innerHTML += `<option value="${s}">${s}</option>`);
+        depts.forEach(d => deptSel.innerHTML += `<option value="${d}">${d}</option>`);
+        
+        if(schools.size === 0) {
+            alert("이 기관에 배정된 학생이 없습니다.");
+            document.getElementById('tree-agency-student').innerHTML = "<option value=''>학생 없음</option>";
+            selectedStudentId = null;
+            resetViewBlank();
+        }
+    }
+
+    function filterAgencyTree() {
+        const users = getStorageUsers();
+        const targetSch = document.getElementById('tree-agency-school').value;
+        const targetDept = document.getElementById('tree-agency-dept').value;
+        const studSel = document.getElementById('tree-agency-student');
+        studSel.innerHTML = "<option value=''>-- 학생 선택 --</option>";
+
+        if(!targetSch || !targetDept) {
+            selectedStudentId = null;
+            resetViewBlank();
+            return;
+        }
+
+        let matchedStudents = [];
+        for(let k in users){
+            if(users[k].role === 'student' && users[k].agency === currentUser.agency && users[k].school === targetSch && users[k].dept === targetDept) {
+                matchedStudents.push({ id: k, name: users[k].name });
+                studSel.innerHTML += `<option value="${k}">${users[k].name} (${k})</option>`;
+            }
+        }
+        
+        if(matchedStudents.length > 0) {
+            selectedStudentId = matchedStudents[0].id;
+            studSel.value = selectedStudentId;
+            loadTargetStudentData();
+        } else {
+            selectedStudentId = null;
+            resetViewBlank();
+        }
+    }
+
+    function buildProfessorTreeSelector() {
+        const users = getStorageUsers();
+        const agSel = document.getElementById('tree-prof-agency');
+        let agencies = new Set();
+        
+        for(let k in users){
+            if(users[k].role === 'student' && users[k].school === currentUser.school && users[k].dept === currentUser.dept) {
+                agencies.add(users[k].agency);
+            }
+        }
+        agSel.innerHTML = "<option value=''>-- 기관 선택 --</option>";
+        agencies.forEach(a => agSel.innerHTML += `<option value="${a}">${a}</option>`);
+        if(agencies.size === 0) {
+            document.getElementById('tree-prof-student').innerHTML = "<option value=''>학생 없음</option>";
+            selectedStudentId = null;
+            resetViewBlank();
+        }
+    }
+
+    function filterProfTree() {
+        const users = getStorageUsers();
+        const targetAg = document.getElementById('tree-prof-agency').value;
+        const studSel = document.getElementById('tree-prof-student');
+        studSel.innerHTML = "<option value=''>-- 학생 선택 --</option>";
+
+        if(!targetAg) {
+            selectedStudentId = null;
+            resetViewBlank();
+            return;
+        }
+
+        let matchedStudents = [];
+        for(let k in users){
+            if(users[k].role === 'student' && users[k].school === currentUser.school && users[k].dept === currentUser.dept && users[k].agency === targetAg) {
+                matchedStudents.push({ id: k, name: users[k].name });
+                studSel.innerHTML += `<option value="${k}">${users[k].name} (${k})</option>`;
+            }
+        }
+        
+        if(matchedStudents.length > 0) {
+            selectedStudentId = matchedStudents[0].id;
+            studSel.value = selectedStudentId;
+            loadTargetStudentData();
+        } else {
+            selectedStudentId = null;
+            resetViewBlank();
+        }
+    }
+
+    function selectStudentByAdmin() {
+        selectedStudentId = (currentUser.role === 'agency') ? 
+            document.getElementById('tree-agency-student').value : document.getElementById('tree-prof-student').value;
+        if(selectedStudentId) {
+            loadTargetStudentData();
+        } else {
+            resetViewBlank();
+        }
+    }
+
+    function loadJournalData(dateStr) {
+        const db = getStorageDb();
+        const journalKey = `${selectedStudentId}_${dateStr}`;
+
+        if(!db[journalKey]) {
+            db[journalKey] = {
+                date: dateStr,
+                journal: { title: "", purpose: "", content: "", learned: "", felt: "", photo: "", comment: "" }
+            };
+            setStorageDb(db);
+        }
+
+        const data = db[journalKey].journal;
+        document.getElementById('j-title').value = data.title || "";
+        document.getElementById('j-purpose').value = data.purpose || "";
+        document.getElementById('j-content').value = data.content || "";
+        document.getElementById('j-learned').value = data.learned || "";
+        document.getElementById('j-felt').value = data.felt || "";
+        document.getElementById('j-agency-comment').value = data.comment || "";
+        
+        const preview = document.getElementById('j-preview-img');
+        if(data.photo) { preview.src = data.photo; preview.style.display = "block"; } 
+        else { preview.src = ""; preview.style.display = "none"; }
+
+        document.getElementById('pdf-meta-date').innerText = dateStr + " (" + getWeekday(dateStr) + "요일)";
+    }
+
+    function loadTargetStudentData() {
+        if(!selectedStudentId) { resetViewBlank(); return; }
+        const db = getStorageDb();
+
+        if(!db[selectedStudentId]) {
+            db[selectedStudentId] = {
+                attendance: [],
+                survey: { scores: Array(10).fill(0), toAgency: "", toProf: "" },
+                shortageReason: "",
+                signatures: {}
+            };
+            setStorageDb(db);
+        }
+
+        const data = db[selectedStudentId];
+        const info = getStorageUsers()[selectedStudentId] || { name: "미연동", dept: "미연동", school: "미연동", agency: "미연동" };
+
+        document.getElementById('pdf-meta-name').innerText = info.name;
+        document.getElementById('pdf-meta-dept').innerText = info.dept;
+        document.getElementById('pdf-meta-school').innerText = info.school;
+        document.getElementById('pdf-meta-agency').innerText = info.agency;
+
+        parseAttendanceTable(data.attendance, data.shortageReason);
+
+        const scores = data.survey.scores || Array(10).fill(0);
+        for(let i=0; i<10; i++) {
+            const v = scores[i];
+            const radios = document.getElementsByName(`sq_${i}`);
+            radios.forEach(r => r.checked = (parseInt(r.value) === v));
+        }
+        document.getElementById('survey-to-agency').value = data.survey.toAgency || "";
+        document.getElementById('survey-to-prof').value = data.survey.toProf || "";
+
+        if(currentUser.role === 'agency') {
+            renderSignatureModule('agency-att', '출근부 기관 확인', true, data.signatures['agency-att'], 'sig-block-agency-att');
+            renderSignatureModule('agency-global', '실습일지 기관 승인인', true, data.signatures['agency-global'], 'sig-block-agency-jnl');
+            renderSignatureModule('prof-att', '출근부 교수 확인', false, data.signatures['prof-att'], 'sig-block-prof-att');
+        } else if(currentUser.role === 'professor') {
+            renderSignatureModule('prof-att', '출근부 교수 확인', true, data.signatures['prof-att'], 'sig-block-prof-att');
+            renderSignatureModule('agency-att', '출근부 기관 확인', false, data.signatures['agency-att'], 'sig-block-agency-att');
+            renderSignatureModule('agency-global', '실습일지 기관 승인인', false, data.signatures['agency-global'], 'sig-block-agency-jnl');
+            buildProfessorVisualChart(scores);
+        } else if(currentUser.role === 'student') {
+            // 오늘 날짜 일지 로드
+            const today = new Date().toISOString().split('T')[0];
+            loadJournalData(today);
+        }
+    }
+
+    function resetViewBlank() {
+        document.getElementById('attendance-tbody').innerHTML = "<tr><td colspan='5' style='text-align: center; font-size: 12px;'>조회 대상 학생 데이터가 존재하지 않습니다.</td></tr>";
+        document.getElementById('sig-block-agency-att').innerHTML = "";
+        document.getElementById('sig-block-prof-att').innerHTML = "";
+        document.getElementById('sig-block-agency-jnl').innerHTML = "";
+    }
+
+    function switchTab(tabName) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+        event.target.classList.add('active');
+
+        setTimeout(() => {
+            for(let key in activeCanvasContexts) {
+                const canvas = activeCanvasContexts[key];
+                if(canvas && canvas.offsetParent !== null) {
+                    canvas.width = canvas.parentElement.clientWidth;
+                    canvas.height = canvas.parentElement.clientHeight;
+                    const ctx = canvas.getContext('2d');
+                    ctx.strokeStyle = "#000000"; ctx.lineWidth = 2; ctx.lineCap = "round";
+                }
+            }
+        }, 50);
+    }
+
+    function commitAttendanceRow() {
+        const date = document.getElementById('att-date').value;
+        const start = document.getElementById('att-start').value;
+        const end = document.getElementById('att-end').value;
+        const hours = parseInt(document.getElementById('att-hours').value);
+
+        if(!date || !start || !end || isNaN(hours)) { alert("모든 항목을 입력해주세요."); return; }
+
+        const db = getStorageDb();
+        db[currentUser.id].attendance.push({ date, range: `${start}~${end}`, hours, status: "정상" });
+        setStorageDb(db);
+        loadTargetStudentData();
+    }
+
+    function parseAttendanceTable(list, shortageReason) {
+        const tbody = document.getElementById('attendance-tbody');
+        tbody.innerHTML = "";
+        let total = 0, tardy = 0, absent = 0;
+        let lastDate = "미지정", lastHours = "0";
+
+        list.sort((a,b) => new Date(a.date) - new Date(b.date));
+        list.forEach(item => {
+            total += item.hours;
+            if(item.status === '지각') tardy++;
+            if(item.status === '결석') absent++;
+            lastDate = item.date; lastHours = item.hours;
+
+            tbody.innerHTML += `<tr>
+                <td>${item.date}</td>
+                <td>${getWeekday(item.date)}</td>
+                <td>${item.range}</td>
+                <td>${item.hours}h</td>
+                <td>${item.status}</td>
+            </tr>`;
+        });
+
+        document.getElementById('summary-total-hours').innerText = `${total}시간`;
+        document.getElementById('summary-tardy').innerText = tardy + "회";
+        document.getElementById('summary-absent').innerText = absent + "회";
+
+        const alertBox = document.getElementById('shortage-alert-area');
+        const reasonInput = document.getElementById('shortage-reason-box');
+        const reasonDisplay = document.getElementById('shortage-reason-display');
+        
+        if(total < 160) {
+            alertBox.classList.remove('hidden');
+            
+            if(currentUser.role === 'student') {
+                reasonInput.style.display = "block";
+                reasonDisplay.style.display = "none";
+                reasonInput.value = shortageReason || "";
+            } else {
+                reasonInput.style.display = "none";
+                reasonDisplay.style.display = "block";
+                reasonDisplay.innerText = shortageReason || "[학생이 미입력 상태]";
+            }
+        } else {
+            alertBox.classList.add('hidden');
+        }
+    }
+
+    function syncShortageReason() {
+        const db = getStorageDb();
+        db[selectedStudentId].shortageReason = document.getElementById('shortage-reason-box').value;
+        setStorageDb(db);
+    }
+
+    function syncJournalForm() {
+        const db = getStorageDb();
+        const journalKey = currentJournalDate ? `${selectedStudentId}_${currentJournalDate}` : selectedStudentId;
+        
+        if(!db[journalKey]) {
+            db[journalKey] = {
+                date: currentJournalDate,
+                journal: { title: "", purpose: "", content: "", learned: "", felt: "", photo: "", comment: "" }
+            };
+        }
+
+        const j = db[journalKey].journal;
+        if(currentUser.role === 'student') {
+            j.title = document.getElementById('j-title').value;
+            j.purpose = document.getElementById('j-purpose').value;
+            j.content = document.getElementById('j-content').value;
+            j.learned = document.getElementById('j-learned').value;
+            j.felt = document.getElementById('j-felt').value;
+        } else if(currentUser.role === 'agency') {
+            j.comment = document.getElementById('j-agency-comment').value;
+        }
+        setStorageDb(db);
+    }
+
+    function commitJournalPhoto(event) {
+        const file = event.target.files[0];
+        if(!file) return;
+        const reader = new FileReader();
+        reader.onload = function() {
+            const db = getStorageDb();
+            const journalKey = currentJournalDate ? `${currentUser.id}_${currentJournalDate}` : currentUser.id;
+            
+            if(!db[journalKey]) {
+                db[journalKey] = {
+                    date: currentJournalDate,
+                    journal: { title: "", purpose: "", content: "", learned: "", felt: "", photo: "", comment: "" }
+                };
+            }
+            
+            db[journalKey].journal.photo = reader.result;
+            setStorageDb(db);
+            const preview = document.getElementById('j-preview-img');
+            preview.src = reader.result; preview.style.display = "block";
+        }
+        reader.readAsDataURL(file);
+    }
+
+    function triggerPdfExport() {
+        const element = document.getElementById('journal-capture-root');
+        const options = {
+            margin: [5, 5, 5, 5],
+            filename: `MediLog_일지_${selectedStudentId}_${currentJournalDate || 'all'}.pdf`,
+            html2canvas: { scale: 2, useCORS: true, allowTaint: true },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait', compress: true }
+        };
+        html2pdf().set(options).from(element).save();
+    }
+
+    function submitJournal() {
+        alert("✅ 실습일지가 제출되었습니다.\n\n다른 날짜의 일지도 계속 작성할 수 있습니다.");
+    }
+
+    function syncSurveyForm() {
+        const db = getStorageDb();
+        const sObj = db[selectedStudentId].survey;
+        for(let i=0; i<10; i++) {
+            const checked = document.querySelector(`input[name="sq_${i}"]:checked`);
+            sObj.scores[i] = checked ? parseInt(checked.value) : 0;
+        }
+        sObj.toAgency = document.getElementById('survey-to-agency').value;
+        sObj.toProf = document.getElementById('survey-to-prof').value;
+        setStorageDb(db);
+    }
+
+    function submitSurvey() {
+        alert("✅ 만족도 조사가 제출되었습니다.");
+    }
+
+    function buildProfessorVisualChart(scores) {
+        const root = document.getElementById('professor-chart-render-root');
+        root.innerHTML = "";
+        scores.forEach((score, i) => {
+            const fillWidth = (score / 5) * 100;
+            root.innerHTML += `
+                <div class="chart-row">
+                    <div style="font-size:11px; font-weight:700; margin-bottom: 4px;">Q${i+1}: ${score}/5</div>
+                    <div class="chart-bar-bg"><div class="chart-bar-fill" style="width:${fillWidth}%;"></div></div>
+                </div>
+            `;
+        });
+    }
+
+    function renderSignatureModule(fieldId, titleText, hasAuth, base64Data, targetBlockId) {
+        const block = document.getElementById(targetBlockId);
+        if(!block) return;
+
+        if(base64Data) {
+            block.innerHTML = `
+                <div class="sig-block">
+                    <p style="font-size:11px; font-weight:700; margin-bottom: 6px;">${titleText}</p>
+                    <img src="${base64Data}" class="sig-preview-img">
+                    ${hasAuth ? `<button class="btn" style="padding:4px 6px; font-size:10px; margin-top:4px; background:#64748b; width: 100%;" onclick="purgeSignatureField('${fieldId}')">수정</button>` : ''}
+                </div>`;
+        } else {
+            if(hasAuth) {
+                block.innerHTML = `
+                    <div class="sig-block">
+                        <p style="font-size:11px; font-weight:700; color:var(--danger); margin-bottom: 6px;">${titleText} (필요)</p>
+                        <div class="signature-container"><canvas id="canvas-${fieldId}"></canvas></div>
+                        <div style="display:flex; gap:4px; justify-content:center; margin-top: 4px;">
+                            <button class="btn" style="padding:4px 6px; font-size:10px; flex: 1;" onclick="commitSignatureCanvas('${fieldId}')">저장</button>
+                            <button class="btn btn-danger" style="padding:4px 6px; font-size:10px; flex: 1;" onclick="wipeSignatureCanvas('${fieldId}')">초기화</button>
+                        </div>
+                    </div>`;
+                bindCanvasSignatureEvents(fieldId);
+            } else {
+                block.innerHTML = `
+                    <div class="sig-block" style="background:#f1f5f9; color:#94a3b8;">
+                        <p style="font-size:11px; margin-bottom: 6px;">${titleText}</p>
+                        <span style="font-size:10px; font-style:italic;">[대기]</span>
+                    </div>`;
+            }
+        }
+    }
+
+    function bindCanvasSignatureEvents(fieldId) {
+        setTimeout(() => {
+            const canvas = document.getElementById(`canvas-${fieldId}`);
+            if(!canvas) return;
+            activeCanvasContexts[fieldId] = canvas;
+
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = canvas.parentElement.clientHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.strokeStyle = "#000000"; ctx.lineWidth = 2; ctx.lineCap = "round";
+
+            let isDrawing = false;
+            function getPos(e) {
+                const rect = canvas.getBoundingClientRect();
+                const cx = e.touches ? e.touches[0].clientX : e.clientX;
+                const cy = e.touches ? e.touches[0].clientY : e.clientY;
+                return { x: cx - rect.left, y: cy - rect.top };
+            }
+
+            canvas.addEventListener('mousedown', (e) => { isDrawing = true; ctx.beginPath(); const p = getPos(e); ctx.moveTo(p.x, p.y); });
+            canvas.addEventListener('mousemove', (e) => { if(!isDrawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); });
+            window.addEventListener('mouseup', () => isDrawing = false);
+
+            canvas.addEventListener('touchstart', (e) => { isDrawing = true; ctx.beginPath(); const p = getPos(e); ctx.moveTo(p.x, p.y); e.preventDefault(); });
+            canvas.addEventListener('touchmove', (e) => { if(!isDrawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); e.preventDefault(); });
+            canvas.addEventListener('touchend', () => isDrawing = false);
+        }, 50);
+    }
+
+    function wipeSignatureCanvas(fieldId) {
+        const canvas = document.getElementById(`canvas-${fieldId}`);
+        if(canvas) canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function commitSignatureCanvas(fieldId) {
+        const canvas = document.getElementById(`canvas-${fieldId}`);
+        const dataUrl = canvas.toDataURL();
+        const db = getStorageDb();
+        db[selectedStudentId].signatures[fieldId] = dataUrl;
+        setStorageDb(db);
+        alert("✅ 서명이 저장되었습니다.");
+        loadTargetStudentData();
+    }
+
+    function purgeSignatureField(fieldId) {
+        const db = getStorageDb();
+        db[selectedStudentId].signatures[fieldId] = null;
+        setStorageDb(db);
+        loadTargetStudentData();
+    }
+</script>
+</body>
+</html>
